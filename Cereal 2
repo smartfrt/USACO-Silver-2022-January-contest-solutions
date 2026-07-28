@@ -1,0 +1,139 @@
+#include <iostream>
+#include <vector>
+#include <numeric>
+
+using namespace std;
+
+class DSU {
+private:
+    vector<int> parent;
+    vector<int> size;
+
+public:
+    DSU(int n) {
+        parent.resize(n + 1);
+        size.assign(n + 1, 1);
+        iota(parent.begin(), parent.end(), 0);
+    }
+
+    int find(int x) {
+        if (parent[x] == x) {
+            return x;
+        }
+        return parent[x] = find(parent[x]);
+    }
+
+    bool unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+
+        if (a == b) {
+            return false;
+        }
+
+        if (size[a] < size[b]) {
+            swap(a, b);
+        }
+
+        parent[b] = a;
+        size[a] += size[b];
+        return true;
+    }
+};
+
+int main() {
+
+    int N, M;
+    cin >> N >> M;
+
+    vector<int> favorite(N + 1);
+    vector<int> secondFavorite(N + 1);
+
+    vector<vector<pair<int, int>>> forest(M + 1);
+    vector<int> extraEdges;
+
+    DSU dsu(M);
+
+    for (int cow = 1; cow <= N; cow++) {
+        cin >> favorite[cow] >> secondFavorite[cow];
+
+        int u = favorite[cow];
+        int v = secondFavorite[cow];
+
+        if (dsu.unite(u, v)) {
+            forest[u].push_back({v, cow});
+            forest[v].push_back({u, cow});
+        } else {
+            extraEdges.push_back(cow);
+        }
+    }
+
+    vector<vector<int>> componentExtras(M + 1);
+
+    for (int cow : extraEdges) {
+        int component = dsu.find(favorite[cow]);
+        componentExtras[component].push_back(cow);
+    }
+
+    vector<vector<int>> componentVertices(M + 1);
+
+    for (int cereal = 1; cereal <= M; cereal++) {
+        componentVertices[dsu.find(cereal)].push_back(cereal);
+    }
+
+    vector<int> answer;
+    vector<int> hungry;
+    vector<bool> visited(M + 1, false);
+
+    for (int component = 1; component <= M; component++) {
+        if (componentVertices[component].empty()) {
+            continue;
+        }
+
+        int start;
+
+        if (!componentExtras[component].empty()) {
+            int firstCow = componentExtras[component][0];
+            answer.push_back(firstCow);
+
+            start = favorite[firstCow];
+
+            for (int i = 1; i < componentExtras[component].size(); i++) {
+                hungry.push_back(componentExtras[component][i]);
+            }
+        } else {
+            start = componentVertices[component][0];
+        }
+
+        vector<int> stack;
+        stack.push_back(start);
+        visited[start] = true;
+
+        while (!stack.empty()) {
+            int cereal = stack.back();
+            stack.pop_back();
+
+            for (auto [nextCereal, cow] : forest[cereal]) {
+                if (visited[nextCereal]) {
+                    continue;
+                }
+
+                visited[nextCereal] = true;
+                answer.push_back(cow);
+                stack.push_back(nextCereal);
+            }
+        }
+    }
+
+    for (int cow : hungry) {
+        answer.push_back(cow);
+    }
+
+    cout << hungry.size() << endl;
+
+    for (int cow : answer) {
+        cout << cow << endl;
+    }
+
+    return 0;
+}
