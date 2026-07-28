@@ -1,0 +1,82 @@
+#include <iostream>
+#include <vector>
+#include <utility>
+#include <algorithm>
+#include <climits>
+
+using namespace std;
+
+using ll = long long;
+
+vector<pair<ll, ll>> reduceStart(ll x) {
+    vector<pair<ll, ll>> states;
+    ll operations = 0;
+
+    while (true) {
+        states.push_back({x, operations});
+
+        if (x == 1) {
+            break;
+        }
+
+        if (x % 2 == 1) {
+            x++;
+            operations++;
+        }
+
+        x /= 2;
+        operations++;
+    }
+
+    return states;
+}
+
+vector<pair<ll, ll>> reduceTarget(ll y) {
+    vector<pair<ll, ll>> states;
+    ll operations = 0;
+
+    while (true) {
+        states.push_back({y, operations});
+
+        if (y == 1) {
+            break;
+        }
+
+        if (y % 2 == 1) {
+            y--;
+            operations++;
+        }
+
+        y /= 2;
+        operations++;
+    }
+
+    return states;
+}
+
+int main() {
+    int t;
+    cin >> t;
+
+    while (t--) {
+        ll x, y;
+        cin >> x >> y;
+
+        vector<pair<ll, ll>> fromX = reduceStart(x);
+        vector<pair<ll, ll>> fromY = reduceTarget(y);
+
+        ll answer = LLONG_MAX;
+
+        for (auto [a, costX] : fromX) {
+            for (auto [b, costY] : fromY) {
+                if (a <= b) {
+                    answer = min(answer, costX + (b - a) + costY);
+                }
+            }
+        }
+
+        cout << answer << endl;
+    }
+
+    return 0;
+}
